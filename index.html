@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажер: Публикация на GitHub Pages</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 700px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .question-counter {
+            text-align: center;
+            color: #764ba2;
+            font-weight: bold;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .question {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 25px;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 15px 20px;
+            background: #f5f5f5;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 15px;
+            color: #333;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .option:hover:not(.disabled) {
+            background: #e8e8ff;
+            border-color: #764ba2;
+            transform: translateX(5px);
+        }
+
+        .option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .option.wrong {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .option.disabled {
+            cursor: default;
+            opacity: 0.8;
+        }
+
+        .option-letter {
+            font-weight: bold;
+            color: #764ba2;
+            font-size: 16px;
+            min-width: 25px;
+        }
+
+        .option.correct .option-letter {
+            color: #28a745;
+        }
+
+        .option.wrong .option-letter {
+            color: #dc3545;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.5;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .feedback.wrong {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(118, 75, 162, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .results {
+            text-align: center;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 20px auto;
+            color: white;
+        }
+
+        .score-number {
+            font-size: 48px;
+            font-weight: bold;
+        }
+
+        .score-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .results-title {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .results-text {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Тренажер: GitHub Pages</h1>
+        <p class="subtitle">Проверьте свои знания по публикации сайта на GitHub Pages</p>
+
+        <div id="quiz">
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            <div class="question-counter" id="questionCounter"></div>
+            <div class="question" id="question"></div>
+            <div class="options" id="options"></div>
+            <div class="feedback" id="feedback"></div>
+            <button class="btn" id="nextBtn" style="display:none;">Следующий вопрос →</button>
+        </div>
+
+        <div class="results" id="results">
+            <div class="results-title" id="resultsTitle"></div>
+            <div class="score-circle">
+                <div class="score-number" id="scoreNumber"></div>
+                <div class="score-label">правильных</div>
+            </div>
+            <p class="results-text" id="resultsText"></p>
+            <button class="btn" onclick="restartQuiz()">Пройти заново 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "Что такое GitHub Pages?",
+                options: [
+                    "Сервис для хостинга статических сайтов бесплатно",
+                    "Платный хостинг с поддержкой PHP и баз данных",
+                    "Система контроля версий для сайтов"
+                ],
+                correct: 0,
+                explanation: "GitHub Pages — это бесплатный сервис хостинга статических сайтов, который берёт файлы прямо из репозитория GitHub."
+            },
+            {
+                q: "Какой тип содержимого можно разместить на GitHub Pages?",
+                options: [
+                    "Только HTML и CSS",
+                    "Статические файлы: HTML, CSS, JavaScript, изображения",
+                    "Только React-приложения"
+                ],
+                correct: 1,
+                explanation: "GitHub Pages поддерживает любые статические файлы: HTML, CSS, JS, изображения, шрифты и т.д. Серверный код (PHP, Python) не выполняется."
+            },
+            {
+                q: "Как называется основная ветка, из которой публикуется сайт по умолчанию?",
+                options: [
+                    "master или main",
+                    "public",
+                    "deploy"
+                ],
+                correct: 0,
+                explanation: "По умолчанию GitHub Pages берёт содержимое из ветки main (раньше — master)."
+            },
+            {
+                q: "Какое расширение файла должно быть у главной страницы сайта?",
+                options: [
+                    "index.txt",
+                    "index.html",
+                    "main.html"
+                ],
+                correct: 1,
+                explanation: "Главная страница должна называться index.html (или index.md), чтобы сервер GitHub Pages отдавал её по корневому URL."
+            },
+            {
+                q: "Что нужно, чтобы активировать GitHub Pages для репозитория?",
+                options: [
+                    "Заплатить за подписку GitHub Pro",
+                    "Зайти в Settings → Pages и выбрать ветку-источник",
+                    "Написать в поддержку GitHub"
+                ],
+                correct: 1,
+                explanation: "Публикация настраивается в разделе Settings → Pages, где выбирается ветка и папка (root или /docs)."
+            },
+            {
+                q: "По какому адресу будет доступен сайт из репозитория username.github.io?",
+                options: [
+                    "https://username.github.io/username.github.io",
+                    "https://username.github.io",
+                    "https://github.com/username"
+                ],
+                correct: 1,
+                explanation: "Если репозиторий называется username.github.io, сайт доступен по корневому адресу https://username.github.io."
+            },
+            {
+                q: "Как будет выглядеть адрес сайта из репозитория my-project?",
+                options: [
+                    "https://username.github.io/my-project",
+                    "https://my-project.github.io",
+                    "https://github.com/username/my-project"
+                ],
+                correct: 0,
+                explanation: "Для обычного репозитория адрес будет https://username.github.io/my-project."
+            },
+            {
+                q: "Сколько времени обычно занимает публикация после пуша?",
+                options: [
+                    "Мгновенно",
+                    "От нескольких секунд до нескольких минут",
+                    "Около суток"
+                ],
+                correct: 1,
+                explanation: "Обычно публикация занимает от 30 секунд до нескольких минут. Прогресс виден во вкладке Actions."
+            },
+            {
+                q: "Что такое папка /docs при настройке GitHub Pages?",
+                options: [
+                    "Папка для документации GitHub",
+                    "Папка в репозитории, из которой можно публиковать сайт",
+                    "Служебная папка, её нельзя использовать"
+                ],
+                correct: 1,
+                explanation: "В настройках Pages можно указать источником не только корень ветки, но и папку /docs — удобно, когда в репозитории есть и код, и сайт."
+            },
+            {
+                q: "Можно ли использовать свой домен на GitHub Pages?",
+                options: [
+                    "Нет, только адрес *.github.io",
+                    "Да, через настройку Custom domain и файл CNAME",
+                    "Да, но только с подпиской Enterprise"
+                ],
+                correct: 1,
+                explanation: "В настройках Pages можно указать свой домен (Custom domain), а в репозиторий добавить файл CNAME."
+            },
+            {
+                q: "Что нужно сделать, чтобы кастомный домен работал корректно?",
+                options: [
+                    "Настроить DNS-записи у регистратора и добавить файл CNAME",
+                    "Просто вписать домен в настройках, DNS настроится сам",
+                    "Отправить письмо в поддержку"
+                ],
+                correct: 0,
+                explanation: "Нужно настроить A/CNAME-записи у регистратора домена и добавить файл CNAME с именем домена в репозиторий."
+            },
+            {
+                q: "Какой файл часто используется для описания сайта и его настройки в Markdown?",
+                options: [
+                    "README.md",
+                    "config.json",
+                    "site.txt"
+                ],
+                correct: 0,
+                explanation: "README.md используется для описания проекта, а также может быть главной страницей, если нет index.html."
+            },
+            {
+                q: "Что произойдёт, если в репозитории нет index.html, но есть README.md?",
+                options: [
+                    "Сайт не опубликуется",
+                    "GitHub Pages отобразит README.md как главную страницу",
+                    "Будет ошибка 500"
+                ],
+                correct: 1,
+                explanation: "Если нет index.html, GitHub Pages автоматически сгенерирует главную страницу из README.md."
+            },
+            {
+                q: "Что такое Jekyll в контексте GitHub Pages?",
+                options: [
+                    "Генератор статических сайтов, встроенный в GitHub Pages",
+                    "Плагин для браузера",
+                    "Система контроля версий"
+                ],
+                correct: 0,
+                explanation: "Jekyll — это генератор статических сайтов, который GitHub Pages поддерживает «из коробки»."
+            },
+            {
+                q: "Что нужно добавить, чтобы отключить обработку Jekyll?",
+                options: [
+                    "Файл .nojekyll в корне репозитория",
+                    "Файл jekyll.off",
+                    "Ничего, Jekyll нельзя отключить"
+                ],
+                correct: 0,
+                explanation: "Пустой файл .nojekyll в корне репозитория отключает обработку Jekyll — полезно для SPA и проектов со сборкой."
+            },
+            {
+                q: "Какой тип сайтов НЕ получится разместить на GitHub Pages?",
+                options: [
+                    "Статический сайт-портфолио",
+                    "Сайт с backend на PHP и базой данных",
+                    "Одностраничное React-приложение"
+                ],
+                correct: 1,
+                explanation: "GitHub Pages — только статический хостинг. Backend-код (PHP, Python, Node.js) не выполняется."
+            },
+            {
+                q: "Как опубликовать SPA на React/Vue на GitHub Pages?",
+                options: [
+                    "Собрать проект в статические файлы и залить папку сборки (например, /build или /dist)",
+                    "Залить только package.json",
+                    "GitHub Pages сам соберёт проект"
+                ],
+                correct: 0,
+                explanation: "Нужно собрать проект (npm run build) и опубликовать содержимое папки сборки, часто с помощью gh-pages или GitHub Actions."
+            },
+            {
+                q: "Что нужно указать в настройках сборки React-приложения для корректной работы на GitHub Pages?",
+                options: [
+                    "Поле homepage в package.json с адресом сайта",
+                    "Ничего, работает из коробки",
+                    "Только название репозитория в README"
+                ],
+                correct: 0,
+                explanation: "В package.json добавляют поле homepage, чтобы пути к ассетам были корректными (или настраивают base в Vite)."
+            },
+            {
+                q: "Какой инструмент часто используют для публикации собранного React-приложения на GitHub Pages?",
+                options: [
+                    "Пакет gh-pages (npm)",
+                    "Webpack Dev Server",
+                    "Docker"
+                ],
+                correct: 0,
+                explanation: "Пакет gh-pages позволяет одной командой (npm run deploy) залить папку сборки в ветку gh-pages."
+            },
+            {
+                q: "Где посмотреть статус и логи публикации GitHub Pages?",
+                options: [
+                    "Во вкладке Actions и в Settings → Pages",
+                    "В разделе Issues",
+                    "В личных сообщениях GitHub"
+                ],
+                correct: 0,
+                explanation: "Статус публикации отображается в Settings → Pages, а логи сборки — во вкладке Actions."
+            },
+            {
+                q: "Что такое ветка gh-pages?",
+                options: [
+                    "Специальная ветка для публикации сайта, которую можно указать источником в настройках",
+                    "Ветка для обсуждений",
+                    "Ветка, которую нельзя удалять"
+                ],
+                correct: 0,
+                explanation: "Ветка gh-pages часто используется как источник для публикации, особенно при сборке проектов (React, Vue и т.д.)."
+            },
+            {
+                q: "Можно ли иметь несколько сайтов на GitHub Pages?",
+                options: [
+                    "Нет, только один на аккаунт",
+                    "Да, по одному на каждый репозиторий (плюс один главный username.github.io)",
+                    "Да, но только с платной подпиской"
+                ],
+                correct: 1,
+                explanation: "Каждый репозиторий может иметь свой сайт, плюс один основной сайт username.github.io."
+            },
+            {
+                q: "Какой файл можно добавить, чтобы указать Jekyll, какие файлы не копировать в итоговый сайт?",
+                options: [
+                    "_config.yml с настройкой exclude",
+                    ".gitignore",
+                    "package.json"
+                ],
+                correct: 0,
+                explanation: "В _config.yml можно задать exclude: [список файлов], чтобы Jekyll их не включал в итоговую сборку."
+            },
+            {
+                q: "Что произойдёт, если в репозитории есть папка с файлами без index.html в корне?",
+                options: [
+                    "Сайт всё равно опубликуется, показывая список файлов",
+                    "Сайт опубликуется, но нужно указывать путь к файлу вручную в URL",
+                    "Публикация не запустится"
+                ],
+                correct: 1,
+                explanation: "Сайт опубликуется, но по корневому адресу не будет главной страницы — придётся указывать путь к файлу в URL."
+            },
+            {
+                q: "Что такое GitHub Actions в контексте GitHub Pages?",
+                options: [
+                    "Автоматизация сборки и деплоя сайта при пуше",
+                    "Служба поддержки",
+                    "Браузерное расширение"
+                ],
+                correct: 0,
+                explanation: "GitHub Actions — это CI/CD. С его помощью можно автоматически собирать и публиковать сайт при каждом пуше."
+            },
+            {
+                q: "Какое действие нужно выполнить после создания нового файла в репозитории, чтобы сайт обновился?",
+                options: [
+                    "Закоммитить и запушить изменения в ветку-источник",
+                    "Нажать «Обновить» в настройках Pages",
+                    "Создать новый репозиторий"
+                ],
+                correct: 0,
+                explanation: "GitHub Pages автоматически обновляется после пуша в ветку-источник."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        const quizEl = document.getElementById('quiz');
+        const resultsEl = document.getElementById('results');
+        const questionEl = document.getElementById('question');
+        const optionsEl = document.getElementById('options');
+        const feedbackEl = document.getElementById('feedback');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressEl = document.getElementById('progress');
+        const counterEl = document.getElementById('questionCounter');
+
+        function renderQuestion() {
+            answered = false;
+            const q = questions[currentQuestion];
+            
+            counterEl.textContent = `Вопрос ${currentQuestion + 1} из ${questions.length}`;
+            progressEl.style.width = `${(currentQuestion / questions.length) * 100}%`;
+            
+            questionEl.textContent = q.q;
+            optionsEl.innerHTML = '';
+            feedbackEl.className = 'feedback';
+            feedbackEl.textContent = '';
+            nextBtn.style.display = 'none';
+
+            const letters = ['A', 'B', 'C'];
+
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option';
+                btn.innerHTML = `<span class="option-letter">${letters[index]}.</span><span>${opt}</span>`;
+                btn.onclick = () => selectAnswer(index, btn);
+                optionsEl.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(index, btn) {
+            if (answered) return;
+            answered = true;
+
+            const q = questions[currentQuestion];
+            const allOptions = optionsEl.querySelectorAll('.option');
+            
+            allOptions.forEach(o => o.classList.add('disabled'));
+
+            if (index === q.correct) {
+                btn.classList.add('correct');
+                score++;
+                feedbackEl.className = 'feedback show correct';
+                feedbackEl.innerHTML = `✅ <strong>Верно!</strong> ${q.explanation}`;
+            } else {
+                btn.classList.add('wrong');
+                allOptions[q.correct].classList.add('correct');
+                feedbackEl.className = 'feedback show wrong';
+                feedbackEl.innerHTML = `❌ <strong>Неверно.</strong> ${q.explanation}`;
+            }
+
+            nextBtn.style.display = 'block';
+            nextBtn.textContent = currentQuestion === questions.length - 1 ? 'Показать результат 🎉' : 'Следующий вопрос →';
+        }
+
+        nextBtn.onclick = () => {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                renderQuestion();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                showResults();
+            }
+        };
+
+        function showResults() {
+            quizEl.style.display = 'none';
+            resultsEl.classList.add('show');
+            
+            document.getElementById('scoreNumber').textContent = `${score}/${questions.length}`;
+            
+            const percent = (score / questions.length) * 100;
+            let title, text;
+            
+            if (percent === 100) {
+                title = "🏆 Идеально!";
+                text = "Вы полностью разобрались с GitHub Pages!";
+            } else if (percent >= 80) {
+                title = "🎉 Отлично!";
+                text = "Вы хорошо знаете GitHub Pages. Ещё немного практики — и будет идеально!";
+            } else if (percent >= 60) {
+                title = "👍 Неплохо!";
+                text = "Основы вы усвоили, но стоит повторить материал по GitHub Pages.";
+            } else if (percent >= 40) {
+                title = "📚 Стоит повторить";
+                text = "Многие темы требуют внимания. Изучите документацию GitHub Pages.";
+            } else {
+                title = "🔍 Нужна практика";
+                text = "Рекомендуем внимательно изучить документацию GitHub Pages и попробовать снова!";
+            }
+            
+            document.getElementById('resultsTitle').textContent = title;
+            document.getElementById('resultsText').textContent = text;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            resultsEl.classList.remove('show');
+            quizEl.style.display = 'block';
+            renderQuestion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        renderQuestion();
+    </script>
+</body>
+</html>
